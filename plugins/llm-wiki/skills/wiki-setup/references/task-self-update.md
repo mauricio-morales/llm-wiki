@@ -15,7 +15,7 @@ set up in March is still running March's instructions next year, with no sign th
 plugin updated (marketplace)
   -> owner's next session notices, updates the folder's .claude/skills/   [see updates.md]
   -> next scheduled run sees its stamp is behind the folder's skills version
-  -> regenerates its own prompt from the current templates + llm-wiki.yml
+  -> regenerates its own prompt from the current templates + llm-wiki.md
   -> new prompt takes effect on the FOLLOWING run
 ```
 
@@ -32,7 +32,12 @@ Each generated task prompt carries a stamp on its first line:
 
 At the start of a run:
 
-1. Read `skills_version` from `llm-wiki.yml` and the stamp in this prompt.
+0. **Find the files.** This prompt names `llm-wiki.md` and `wiki-<job>-state.md`, which keep their data
+   in one fenced block (`yaml` and `json`); read and change only the block. If one of them is missing
+   and the older `llm-wiki.yml` or `wiki-<job>-state.json` exists, the wiki has not been moved to
+   Markdown yet: use the older file, as it is, for the whole run. If a file holds only a `moved_to`
+   pointer, use the file it names, and never write into the pointer.
+1. Read `skills_version` from `llm-wiki.md` and the stamp in this prompt.
 2. **Equal, or the prompt is newer** — do nothing, silently. This is the normal case and must cost
    nothing.
 3. **The prompt is behind** — regenerate it (below), then **continue this run under the instructions it
@@ -47,13 +52,13 @@ produced which output. One run's delay is a small price for every run being attr
 The prompt is **template + configuration**. Rebuild it as:
 
 - the current template from `.claude/skills/wiki-setup/references/task-<kind>.md` in the wiki folder,
-- filled from `llm-wiki.yml` — sources and their verbatim notes, delivery, schedules, skip pattern,
+- filled from `llm-wiki.md` — sources and their verbatim notes, delivery, schedules, skip pattern,
   focus areas, **and the `preferences` block for this job**,
 - stamped with the new version and today's date.
 
-**Every setting lives in `llm-wiki.yml`, never only in the prompt.** That is what makes regeneration
+**Every setting lives in `llm-wiki.md`, never only in the prompt.** That is what makes regeneration
 safe. A preference that exists only inside a task prompt is destroyed the first time the task rebuilds —
-which is why reply-learned preferences are written to `llm-wiki.yml`, not into the prompt text.
+which is why reply-learned preferences are written to `llm-wiki.md`, not into the prompt text.
 
 If regeneration cannot be completed — a template missing, config that will not fill cleanly — **keep the
 existing prompt, run normally, and report it.** A working old prompt beats a broken new one. Never leave

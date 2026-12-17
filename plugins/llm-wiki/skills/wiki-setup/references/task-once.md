@@ -21,7 +21,9 @@ page, `{{REQUEST_PAGE}}` — read it; it is the whole brief.
 
 ## 1. Read
 
-`llm-wiki.yml`, `Wiki/Schema.md`, then the request page.
+`llm-wiki.md`, `Wiki/Schema.md`, then the request page. `llm-wiki.md` and the `wiki-*-state.md` files keep
+their data in one fenced block. On a wiki not yet moved to Markdown they are `llm-wiki.yml` and
+`wiki-*-state.json`; use those. A file holding only `moved_to` points to the one to use.
 
 - **The page is missing** → do not improvise from this task's title. Tell {{OWNER_NAME}}, where their brief
   goes, that the request page for task `{{TASK_ID}}` is gone, and stop. Leave the task in place.
@@ -29,7 +31,7 @@ page, `{{REQUEST_PAGE}}` — read it; it is the whole brief.
 
 ## 2. How current is it?
 
-Read `lastSuccessfulRun` in `wiki-ingest-state.json`. The delivery time was chosen to land after the
+Read `lastSuccessfulRun` in `wiki-ingest-state.md`. The delivery time was chosen to land after the
 ingest, so normally the wiki is current. If the ingest has not succeeded since the request last
 collected, say so at the top of what you deliver — *"covers everything up to Mon 9 Nov, 06:00"* — rather
 than presenting it as complete.

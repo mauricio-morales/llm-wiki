@@ -17,11 +17,11 @@ A scheduled run cannot always see the published plugin — it may not be install
 whichever of these is available, strongest first:
 
 1. **The plugin's manifest is readable on this machine** (the marketplace copy, or an installed plugin
-   directory). Compare its version to `skills_version` in `llm-wiki.yml`. This is a direct answer. Do not
+   directory). Compare its version to `skills_version` in `llm-wiki.md`. This is a direct answer. Do not
    reach out to the network for it; if it is not on disk, fall through.
 2. **This task's stamp is behind `skills_version`.** The folder moved ahead and this task has not rebuilt
    yet — the self-update step handles it, so only nudge if that step reported it could not.
-3. **`lastUpdateCheck` in `llm-wiki.yml` is more than 14 days old.** Nobody has opened a session that
+3. **`lastUpdateCheck` in `llm-wiki.md` is more than 14 days old.** Nobody has opened a session that
    checked. That is not proof an update exists, so **say exactly that** — "it has been three weeks since
    this wiki checked for updates", not "an update is available".
 

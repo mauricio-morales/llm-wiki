@@ -18,7 +18,9 @@ sandboxed session and the scheduled tasks can both reach, and outside `Wiki/` be
 a wiki page and must never be routed to or quoted from:
 
 - `profile.md` — the voice, by relationship tier and language (structure below).
-- `manifest.json` — built date, period read, message counts per tier and language, method, your model.
+- `manifest.md` — built date, period read, message counts per tier and language, method, your model, as a
+  short list. Markdown, not JSON, so it opens wherever the folder is synced. A profile built by an older
+  version has `manifest.json` instead: write `manifest.md` with everything it held, then delete the JSON.
 
 **And a tag on each person's own wiki page** — who gets which tone lives with the person, not in a side
 file (Step 5b). Then return a short report to whoever dispatched you (see the end).

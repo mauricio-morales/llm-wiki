@@ -38,7 +38,7 @@ here reaches nobody; a development note that lands in the template ships to ever
 ### This folder is not a wiki
 
 If the llm-wiki plugin is installed while you work here, its skills may look relevant. They are not:
-there is no `llm-wiki.yml` and no `Wiki/` here, because this repo is the plugin, not a wiki made by it.
+there is no `llm-wiki.md` and no `Wiki/` here, because this repo is the plugin, not a wiki made by it.
 The engine skill should decline, and the SessionStart hook stays silent by design. Do not run
 `/wiki-setup` in this repo — it would scaffold a wiki on top of the source.
 

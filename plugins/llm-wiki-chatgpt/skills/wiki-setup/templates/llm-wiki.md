@@ -1,3 +1,13 @@
+# LLM Wiki configuration
+
+This wiki's settings. All of them are in the `yaml` block below; this note is not part of them. Every
+wiki job reads the block fresh on each run. Change it by asking for a reconfiguration, or edit the block
+by hand: keep it valid YAML and keep the comments, which explain why each setting is what it is.
+
+It is a Markdown file, not a `.yml`, so it can be read wherever the wiki is synced, including by apps that
+open Markdown but not YAML.
+
+```yaml
 # llm-wiki configuration
 # Written by the wiki-setup skill on {{DATE}}. Re-run setup in reconfigure mode to change it,
 # or edit it by hand — every wiki operation reads this file fresh on each run.
@@ -6,7 +16,7 @@ wiki_name: "{{WIKI_NAME}}"
 slug: {{WIKI_SLUG}}            # short handle; prefixes every scheduled task id and title
 
 # Version of the llm-wiki plugin that last set this wiki up or reconfigured it, and the version of
-# the skills copied into {{@dot_dir}}/skills/ in this folder. The monthly lint compares these against
+# the skills copied into .agents/skills/ in this folder. The monthly lint compares these against
 # whatever plugin is actually running and reports drift — on a synced folder, a teammate can
 # otherwise run last month's logic for months without any sign that anything is behind.
 wiki_version: "{{PLUGIN_VERSION}}"
@@ -46,8 +56,7 @@ language: {{LANGUAGE}}         # every wiki page is written in this language
 namespaces:
 {{NAMESPACE_YAML}}
 
-# The scheduled jobs run on this machine, while {{@the_app}} is open. {{@claude:A job due while it was
-# closed runs on next launch. }}The wiki is a local folder, so only a local run can write to it.
+# The scheduled jobs run on this machine, while the ChatGPT desktop app is open. The wiki is a local folder, so only a local run can write to it.
 
 # On a shared (synced) wiki, exactly ONE person runs the scheduled ingest — three synced copies with
 # three ingest jobs means three runs appending to the same pages, each pulling from a different
@@ -101,7 +110,7 @@ focus_areas:
 # whole difference between this and a news alert. Stories carried by several independent outlets rank
 # above single-outlet ones. Up to 10 topics; `why` is required and kept in the owner's words — for an
 # area of interest it IS the relevance test. `queries` and `outlets` are optional search hints.
-# Rotation state lives in wiki-news-state.json, not here.
+# Rotation state lives in wiki-news-state.md, not here.
 news:
   enabled: {{NEWS_ENABLED}}
   topics_per_run: {{NEWS_TOPICS_PER_RUN}}    # computed: every topic comes round at least weekly
@@ -121,7 +130,7 @@ jobs:
     preferences: []
     task_id: "{{INGEST_TASK_ID}}"
     schedule: "{{INGEST_CRON}}"
-    state_file: "wiki-ingest-state.json"
+    state_file: "wiki-ingest-state.md"
   brief:
     enabled: {{BRIEF_ENABLED}}
     # How often an upcoming item reappears, by how far ahead it is. An item due next week shown every
@@ -135,7 +144,7 @@ jobs:
     preferences: []
     task_id: "{{BRIEF_TASK_ID}}"
     schedule: "{{BRIEF_CRON}}"
-    state_file: "wiki-brief-state.json"
+    state_file: "wiki-brief-state.md"
     delivery: {{BRIEF_DELIVERY}}
     destination: "{{BRIEF_DESTINATION}}"
     # A brief is skipped only when an entry covers the WHOLE working day. That rule is fixed.
@@ -162,7 +171,7 @@ jobs:
 #                                         # draft: never touch the calendar, draft the replies instead
 #    slot_options: 3                      # times offered when someone external is on the meeting;
 #                                         # all-internal meetings get the earliest common slot instead
-#    state_file: "wiki-responder-state.json"
+#    state_file: "wiki-responder-state.md"
 #    preferences: []
   lint:
     enabled: {{LINT_ENABLED}}
@@ -171,3 +180,4 @@ jobs:
     task_id: "{{LINT_TASK_ID}}"
     schedule: "{{LINT_CRON}}"
     prune_months: {{PRUNE_MONTHS}}
+```

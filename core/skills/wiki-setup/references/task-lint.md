@@ -9,7 +9,7 @@
 This task is scheduled **every Saturday** (`0 9 * * 6`) so that it can run on the **first Saturday of the
 month** — the weekend, when the owner is least likely to need their token budget for anything else.
 
-Check `jobs.lint.schedule` in `llm-wiki.yml`:
+Check `jobs.lint.schedule` in `llm-wiki.md`:
 
 - **It is the weekly-Saturday form** (day-of-week `6`, day-of-month `*`) → if today's day of the month is
   **greater than 7**, this is not the first Saturday. **Stop immediately and do nothing** — no reads, no
@@ -32,7 +32,7 @@ plus this check is the portable way. **Do not "simplify" it back.**
 
 Run the LLM Wiki's health check on the wiki at `{{WIKI_PATH}}`.
 
-Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `lint` workflow.
+Read `llm-wiki.md` and `Wiki/Schema.md` first, then follow the `wiki` skill's `lint` workflow.
 
 ## What to run
 
@@ -69,7 +69,10 @@ Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `
    link to evidence that used to exist is worse than a large folder.
 
    Flag any artifact folder **missing `_about.md`**, and anything sitting at the **wiki root** that is not
-   `llm-wiki.yml`, `{{@instructions_file}}`, `Wiki/`, `Archives/`, `Artifacts/`, `{{@dot_dir}}/` or a `wiki-*-state.json`.
+   `llm-wiki.md`, `{{@instructions_file}}`, `Wiki/`, `Archives/`, `Artifacts/`, `{{@dot_dir}}/` or a `wiki-*-state.md`.
+   `llm-wiki.yml` and `wiki-*-state.json` are not clutter either: before the move to Markdown they are the
+   files themselves, and after it they are pointers that stay. **Flag a pointer that holds data again**: a
+   job on an older version wrote to it after the move, and what it wrote is not in the `.md` file.
    Root clutter is how a wiki folder becomes unusable, and it accumulates one stray file at a time.
 
    Also report any **sync conflict copies** in the folder (`... (X's conflicted copy).md`, `*.sync-conflict-*`).
@@ -77,12 +80,12 @@ Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `
    page. A conflict copy usually means more than one machine is running the ingest, which is worth saying
    out loud.
 
-5. **Ingest health** — read `wiki-ingest-state.json`. How old is `lastSuccessfulRun`? If it is more than
+5. **Ingest health** — read `wiki-ingest-state.md`. How old is `lastSuccessfulRun`? If it is more than
    a few days stale, the ingest job has been failing or not running, and that is the single most important
    line in this report. Also report any source that has been reporting itself unavailable run after run —
    a connector that quietly stopped working looks exactly like a quiet month.
 
-   **Inbox responder health**, if `jobs.responder` exists — read `wiki-responder-state.json`. Report a
+   **Inbox responder health**, if `jobs.responder` exists — read `wiki-responder-state.md`. Report a
    stale `lastRunAt`, runs skipped because the ingest was still running, how many drafts it made this
    month and how many the owner actually sent (the drafts are only useful if they are being used), and
    drafts left unsent for more than a week. **Never delete or edit a draft here** — report only.
@@ -91,14 +94,14 @@ Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `
    voice is off; drafts sent unedited mean it is right. If the responder is on and there is no profile, say
    so — it is writing in a generic voice.
 
-   **News health**, if `jobs.news` exists — read `wiki-news-state.json`. A stale `lastSuccessfulRun`, a
+   **News health**, if `jobs.news` exists — read `wiki-news-state.md`. A stale `lastSuccessfulRun`, a
    topic whose `topicLastScanned` is more than two weeks old, or a `pending` queue that keeps growing means
    the job is failing, starved by its fetch budget, or carrying more topics than its cadence can cover.
    Also flag a topic that has captured nothing in two months: it is either too vague to clear the bar or
    no longer worth watching, and the owner should choose which. If `news.enabled` is true and there is no
    `jobs.news`, nothing is scanning the news at all — say so and point at "update the wiki".
 
-6. **Version drift** — compare three things: `wiki_version` and `skills_version` in `llm-wiki.yml`, the
+6. **Version drift** — compare three things: `wiki_version` and `skills_version` in `llm-wiki.md`, the
    line in `{{@dot_dir}}/skills/.llm-wiki-version`, and the version of whatever llm-wiki plugin is running in
    this session (if one is).
 
@@ -123,7 +126,7 @@ Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `
    reported because on a synced folder there is otherwise **no signal at all** that a teammate has been
    running last month's logic.
 
-7. **Suspected capped sweeps** — scan `wiki-ingest-state.json` and recent run reports for per-source
+7. **Suspected capped sweeps** — scan `wiki-ingest-state.md` and recent run reports for per-source
    retrieved counts sitting at a round page size (100, 50, 25, 200, 1000), and especially the same number
    recurring. That is the signature of a sweep that stops at its page cap and reports the remainder as a
    quiet window. Flag the source and the affected windows, and state the fix: narrow the window and
@@ -132,13 +135,13 @@ Read `llm-wiki.yml` and `Wiki/Schema.md` first, then follow the `wiki` skill's `
    This check exists because the failure is otherwise undetectable — once written to the wiki, a
    truncated window and a genuinely empty one are indistinguishable.
 
-8. **Uneven coverage** — compare `backfilled_through` across enabled sources in `llm-wiki.yml`. Flag any
+8. **Uneven coverage** — compare `backfilled_through` across enabled sources in `llm-wiki.md`. Flag any
    source with `null`, or whose history starts materially later than the others. That is a wiki that will
    answer across a gap without noticing: ask what was agreed with a client, and the part of the record
    that lived in the late-added source is simply missing. Offer to backfill it to match; never start one
    unprompted, since it spends tokens the owner did not choose to spend.
 
-9. **Backfill status** — if `wiki-backfill-state.json` exists and is in progress, report
+9. **Backfill status** — if `wiki-backfill-state.md` exists and is in progress, report
    `unitsDone / unitsTotal`, the date reached, any permanently failed units, and **any unit still marked
    `truncated`** — windows that were seen but not captured, and the likeliest source of a silent hole.
 

@@ -12,7 +12,7 @@ lives here so there is one copy to correct.
 **Every item listed in any sent artifact carries a short ID in square brackets**, at the start of the
 line: `[41] Ana Ruiz — the Q4 rollout timeline...`
 
-- **One counter per wiki**, `nextItemId` in `wiki-ingest-state.json`, monotonically increasing. IDs are
+- **One counter per wiki**, `nextItemId` in `wiki-ingest-state.md`, monotonically increasing. IDs are
   unique across everything the wiki ever lists — commitments, report items, flagged findings — so
   "regarding 41" is never ambiguous, even with a brief and a report in flight the same morning.
 - **Assigned at ingest, when the item is first written**, stored on the item in the wiki page or state
@@ -49,11 +49,11 @@ the wiki page or the state entry — not just in the next message. A correction 
 artifact reappears wrong the following day.
 
 **A presentation or format preference** — *"stop showing the age"*, *"shorter"*, *"put what I owe last"*,
-*"group these by client"*. **Write it into `llm-wiki.yml` under this job's `preferences`**, in the owner's
+*"group these by client"*. **Write it into `llm-wiki.md` under this job's `preferences`**, in the owner's
 own words, and apply it from the next artifact on.
 
 Not into the task prompt: a task regenerates its own prompt when the plugin updates, and anything living
-only in that text is destroyed when it does. `llm-wiki.yml` survives, and the regenerated prompt is
+only in that text is destroyed when it does. `llm-wiki.md` survives, and the regenerated prompt is
 rebuilt from it. A preference honored once and then silently lost is worse than ignoring it outright,
 because the owner stops bothering to ask.
 
@@ -61,7 +61,7 @@ because the owner stops bothering to ask.
 or immediately if the channel supports a direct reply and it is time-sensitive.
 
 **A scope change** — *"also track my Jira comments"*, *"stop reading that channel"*. That is a
-reconfiguration: apply it to `llm-wiki.yml` and the ingest task, not just to this one.
+reconfiguration: apply it to `llm-wiki.md` and the ingest task, not just to this one.
 
 **Something ambiguous.** Do not guess — especially not at a state change. **Closing the wrong item on a
 misread is the one unrecoverable mistake here**, because the owner stops seeing it and assumes it was
@@ -80,7 +80,7 @@ see landing is a reply they will stop sending.
 - **Never ignore a reply.** If it cannot be acted on, say why.
 - **Never treat a reply as an aside.** "FYI Ana is out this week" is context that changes what to chase.
 - **Act at the source, not in the presentation.** Corrections go to the wiki page, state changes to the
-  state file, preferences to `llm-wiki.yml`. Only answers go in the next message.
+  state file, preferences to `llm-wiki.md`. Only answers go in the next message.
 - **Do not re-read replies already acted on.** Record the last reply timestamp handled, per artifact.
 - A reply arriving after a skipped send (an out-of-office day, say) still counts — process the backlog on
   the next run rather than only the most recent.

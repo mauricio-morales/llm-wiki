@@ -59,13 +59,13 @@ are indistinguishable and no safe merge is possible. It costs a few hundred KB o
 - Only in a session where **the llm-wiki plugin is actually present** — that is the only place a newer
   version can be read from. A teammate who has the folder but no plugin gets updates through folder sync
   instead, and should never be prompted about this.
-- At most **once every 7 days**. `lastUpdateCheck` in `llm-wiki.yml` records the last one.
+- At most **once every 7 days**. `lastUpdateCheck` in `llm-wiki.md` records the last one.
 - **Never at the start of a task.** Check after the user's actual request is finished, so an update notice
   never delays or derails what they asked for.
 - **Never during a scheduled job.** An unattended run must not change the code it is running. Ingest,
   brief and lint skip this entirely.
 
-The check itself is one file read: compare `skills_version` in `llm-wiki.yml` against the running
+The check itself is one file read: compare `skills_version` in `llm-wiki.md` against the running
 plugin's `plugin.json`. Same version, or the folder is newer — do nothing, silently, and update
 `lastUpdateCheck`.
 
@@ -114,6 +114,55 @@ version, refresh the baseline, bump `skills_version`. No merge, no risk, nothing
 Then update `skills_version`, `wiki_version`, `.llm-wiki-version` and the baseline together — all four, or
 the next check reasons from stale information.
 
+## Moving to Markdown
+
+Wikis set up before the configuration became Markdown keep it in `llm-wiki.yml`, and each job's state in
+`wiki-<job>-state.json`. Apps that read the folder through a file connector (OneDrive, SharePoint, Google
+Drive), cloud sessions among them, often cannot open either; they can open Markdown. The move puts each
+file's text, unchanged, inside one fenced block of a `.md` file. Nothing about the wiki changes except the
+name of the file its settings and state are kept in.
+
+**Who and when:** the `ingest_owner`, in update mode (step 1b) or a reconfigure. Never during a scheduled
+run, and not while a job may be running: if a job was due in the last hour and its state file has not
+changed since, leave the move to the end of the session or to the next upgrade. A job still on the old
+prompt that finishes after its file moved writes into the pointer.
+
+For each of `llm-wiki.yml`, `wiki-ingest-state.json`, `wiki-brief-state.json`, `wiki-news-state.json`,
+`wiki-responder-state.json` and `wiki-backfill-state.json` that exists and still holds data:
+
+1. **Write the `.md` file.** Same name with `.md`. A heading, a short note, then the old file's whole text
+   inside one fenced block, `yaml` for the configuration and `json` for state. Copy the text as it is:
+   do not reformat, reorder, re-serialize or drop comments. For `llm-wiki.md`, the heading and note are
+   the ones in `templates/llm-wiki.md`; for state, `# <Job> state` and one line saying which job writes
+   it and that its data is the block below.
+2. **Check it.** Read the new file back and compare its block with the old file, character for
+   character. If they differ in any way, delete the new file, leave the old one exactly as it was, report
+   it, and do not try again in this run.
+3. **Only then turn the old file into a pointer**, replacing its contents. For `llm-wiki.yml`:
+
+   ```yaml
+   # This file is retired. The LLM Wiki configuration is now in llm-wiki.md, in this folder, in that
+   # file's yaml block. Read and change it there. Nothing reads this file any more; never write here.
+   moved_to: llm-wiki.md
+   ```
+
+   For a state file, on one line:
+
+   ```json
+   {"moved_to": "wiki-ingest-state.md", "note": "This file is retired. This job's state is now in wiki-ingest-state.md, in this folder, in that file's json block. Read and change it there; never write here."}
+   ```
+
+   Pointers stay. Jobs and teammates still on an older version read the old name and need to be sent on.
+
+Then, in `{{@instructions_file}}`'s LLM Wiki section and in `Wiki/Schema.md`, change these file names to
+the new ones: the names only, not a word more. That is the one change an update makes to those files;
+say so in the report. The scheduled tasks pick up the new names when they are regenerated (step 2).
+
+If a pointer is later found holding data again, a job on an older version wrote to it after the move. Its
+contents are newer than the `.md` file's for whatever it covers. Tell the owner and offer to fold them in
+(for the ingest state: the later `lastSuccessfulRun`, the higher `nextItemId`, commitments merged by id),
+then restore the pointer. Never discard it silently.
+
 ## What to say
 
 Keep it to a line or two, after the work is done:
@@ -133,7 +182,7 @@ session** — the current one is already running the old text.
   unreviewable and unattributable when it misbehaves.
 - **Never overwrite a locally-modified file** without showing the conflict.
 - **Never touch `{{@instructions_file}}`, `Wiki/`, `{{@dot_dir}}/voice/`, or anything else outside `{{@dot_dir}}/skills/`** as
-  part of an update. Those are the user's, permanently — the voice profile above all, since it holds their
+  part of an update, apart from the move to Markdown above and the file names it changes. Those are the user's, permanently — the voice profile above all, since it holds their
   calibration and every correction learned from their edits.
 - **Never downgrade.** If the folder is newer than the plugin, the folder wins — say so, so nobody
   "fixes" it backwards.

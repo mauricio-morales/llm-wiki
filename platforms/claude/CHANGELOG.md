@@ -12,7 +12,24 @@ Versions your team can act on. Bumped on every repackage.
 On a shared wiki, reconfigure also re-copies the skills into the folder, so one person updating
 propagates to everyone who syncs it.
 
-## Unreleased
+## 1.39.0 — 2026-12-17
+
+**Settings and job state are Markdown now, so a cloud session can read them.** The configuration was
+`llm-wiki.yml` and each job's state a `wiki-<job>-state.json`. Apps that read the wiki folder through a
+file connector, such as a cloud session going through OneDrive, often can't open `.yml` or `.json`, so
+they could read the pages but not the settings or what the jobs track. Now:
+
+- **`llm-wiki.md`** holds the configuration, word for word, in one `yaml` block, comments included.
+- **`wiki-<job>-state.md`** holds each job's state in one `json` block.
+- **The voice profile's `manifest.json`** becomes `manifest.md` the next time the profile is rebuilt.
+
+Nothing is lost: only the AI reads these files, and the text inside the blocks is unchanged. The settings
+are not in frontmatter, because editing frontmatter in Obsidian's Properties panel strips the comments.
+
+**Upgrading moves an existing wiki.** Say *"upgrade the wiki"*. The person who runs the ingest moves each
+file, checks the copy matches the original character for character, and only then turns the old file
+into a one-line pointer to the new one. Pointers stay, so teammates and jobs still on an older version
+are sent to the right file. Until a wiki is upgraded, everything keeps reading and writing the old files.
 
 **Repository — one wiki, built for each app.** The wiki is now written once, in `core/`, with no app in
 mind. This plugin is built from it by `scripts/build.py`, as is the new ChatGPT package. **This plugin is

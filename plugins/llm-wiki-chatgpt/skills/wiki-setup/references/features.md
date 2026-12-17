@@ -25,7 +25,7 @@ upgrade has no way to know the feature exists, and every wiki that predates it n
 On an upgrade, offer every registered feature that is:
 
 - **not already on**, and
-- **not recorded as `declined`** in `feature_offers` in `llm-wiki.yml`, and
+- **not recorded as `declined`** in `feature_offers` in `llm-wiki.md`, and
 - **applicable to this wiki** — a feature marked *personal wikis only* is never offered on a `team` wiki.
 
 A feature recorded as `later` is offered again. One with no record at all is offered — including on wikis

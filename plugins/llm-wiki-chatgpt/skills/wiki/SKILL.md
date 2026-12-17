@@ -44,7 +44,7 @@ extracted knowledge across wiki pages, maintain cross-references, and ensure str
 <context>
 ## Configuration
 
-Read `llm-wiki.yml` from the wiki root FIRST, every run. Do not assume the schema or the paths — read
+Read `llm-wiki.md` from the wiki root FIRST, every run. Do not assume the schema or the paths — read
 them fresh in case they changed. It determines:
 - `tool`: obsidian (flat markdown, folders) or logseq (outliner, flat files)
 - `wiki_path`: absolute path to the wiki's folder — the session's working folder
@@ -54,8 +54,38 @@ them fresh in case they changed. It determines:
 - `audience`: `personal` (one reader) or `team` (shared) — drives the privacy filter below
 - `sources`: which ingest sources are enabled
 
-If `llm-wiki.yml` does not exist, this project has not been set up. Say so and point at the
-`wiki-setup` skill instead of improvising a structure.
+If neither `llm-wiki.md` nor the older `llm-wiki.yml` exists, this project has not been set up. Say so
+and point at the `wiki-setup` skill instead of improvising a structure.
+
+## Config and state files are Markdown
+
+Every file at the root that a job reads or writes is a `.md` file, so that whatever can read the wiki can
+read them too. Apps that open the folder through a file connector (OneDrive, SharePoint, Google Drive),
+including cloud sessions, often can open Markdown but not `.yml` or `.json`. No program parses these
+files; only you do, so the format costs nothing.
+
+- **`llm-wiki.md`** — the configuration. A heading, a short note, then **one fenced `yaml` block**. The
+  block is the configuration; the text around it is not.
+- **`wiki-<job>-state.md`** (`ingest`, `brief`, `news`, `responder`, `backfill`) — where each job left
+  off. A heading, a short note, then **one fenced `json` block**.
+
+Reading: use only the fenced block. Writing: change the block and nothing around it; keep it valid YAML
+or JSON; keep every comment in the config; never add a second block. Never move the configuration into
+frontmatter: Obsidian shows frontmatter as Properties, and editing it there strips comments and flattens
+nested settings.
+
+**Older wikis.** A wiki set up before this has `llm-wiki.yml` and `wiki-<job>-state.json` instead, as
+plain YAML and JSON. When the `.md` file is missing and the old one exists, read and write the old file,
+as it is, and mention once that upgrading the wiki moves it. Never move it yourself outside an upgrade:
+the move is the upgrade's job (`wiki-setup`, run by the `ingest_owner`), because on a shared folder one
+person moving files while another's jobs still use them loses writes.
+
+**After the move, the old files stay as pointers.** `llm-wiki.yml` then holds only `moved_to: llm-wiki.md`
+and a comment; a state file holds only `{"moved_to": "wiki-<job>-state.md", ...}`. A pointer is there for
+jobs and teammates still on an older version. Follow it, and never write data into it. When a pointer holds
+data again, a job on an older version wrote to it after the move: the `.md` file is still the current
+one, but tell the owner and offer to fold in what is newer (see `references/updates.md` in `wiki-setup`).
+Never discard it silently.
 
 ## No version control
 
@@ -153,11 +183,11 @@ The skills in this folder are a copy, taken at setup. They can fall behind the p
 worth mentioning, but only when all of these hold:
 
 - The llm-wiki **plugin is present in this session** (the only place to read a newer version from).
-- **`lastUpdateCheck` in `llm-wiki.yml` is more than 7 days ago.**
+- **`lastUpdateCheck` in `llm-wiki.md` is more than 7 days ago.**
 - This is **not a scheduled run.** Ingest, brief, lint and report jobs never update the code they are
   running — unattended self-modification is unreviewable when it later misbehaves.
 
-The check is one file read: `skills_version` in `llm-wiki.yml` versus the plugin's `plugin.json`. Equal,
+The check is one file read: `skills_version` in `llm-wiki.md` versus the plugin's `plugin.json`. Equal,
 or the folder is newer — do nothing at all, silently, and write today's date to `lastUpdateCheck`.
 
 If the plugin is newer, mention it in one line and ask once. If declined, record the check and do not ask
@@ -178,7 +208,7 @@ When the user asks for something to be ingested **regularly** — "make sure my 
 as a source" — that is a configuration change, not a one-off ingest. Doing it once by hand leaves them
 believing it is wired up when it is not.
 
-Route it to the `wiki-setup` skill's reconfigure mode, which updates `llm-wiki.yml` and the ingest task
+Route it to the `wiki-setup` skill's reconfigure mode, which updates `llm-wiki.md` and the ingest task
 together — **and always ask whether to backfill the new source, and how far back**, defaulting to match
 the coverage the wiki's other sources already have. A source monitored only from today forward answers
 questions just as confidently as one with full history, with no hint that the record is uneven. Run any
@@ -247,7 +277,7 @@ can be read in one pass alongside anything else. A page that cannot be read whol
 an answer built from part of a page misses what was in the rest **without knowing it**. That is the same
 failure as a paged source read one page deep and reported as quiet.
 
-**Split a page when it passes `split_threshold_kb` in `llm-wiki.yml` (default 100 KB, ~25k tokens)** — the
+**Split a page when it passes `split_threshold_kb` in `llm-wiki.md` (default 100 KB, ~25k tokens)** — the
 size at which three pages still fit comfortably in one query. Check after every write to a page; split
 **after** the run's writes are complete, never mid-write.
 
@@ -335,8 +365,9 @@ analysis, an export, a generated document, a scratch calculation, a script. One 
 with an `_about.md` saying what it is, why it exists, what it came from, and whether its facts have been
 ingested.
 
-**Nothing is ever written to the wiki root.** The root holds exactly: `llm-wiki.yml`, `AGENTS.md`,
-`Wiki/`, `Archives/`, `Artifacts/`, `.agents/`, and the `wiki-*-state.json` files. A stray folder there
+**Nothing is ever written to the wiki root.** The root holds exactly: `llm-wiki.md`, `AGENTS.md`,
+`Wiki/`, `Archives/`, `Artifacts/`, `.agents/`, and the `wiki-*-state.md` files — plus, on a wiki
+moved from the older format, `llm-wiki.yml` and `wiki-*-state.json` as pointers. A stray folder there
 becomes permanent clutter, because later nobody can tell what made it or whether anything depends on it.
 
 `Archives/` and `Artifacts/` are opposites and easily confused: **Archives holds copies of things from
@@ -457,7 +488,7 @@ Phase 1 - Source Analysis:
   - Apply the privacy filter and the transcript-numbers caution above
 
 Phase 2 - Wiki Scan:
-  - Read `llm-wiki.yml`, then the Schema page
+  - Read `llm-wiki.md`, then the Schema page
   - Check target pages: do they exist? Read the existing ones
   - Identify: pages to create, pages to update, cross-refs to add
 
@@ -495,7 +526,7 @@ Phase 5 - Report:
 ## Workflow: query
 
 Phase 0 - Routing (cheap index reads, walking down):
-  - Parse question -> identify candidate namespaces (from `llm-wiki.yml`)
+  - Parse question -> identify candidate namespaces (from `llm-wiki.md`)
   - Read ONLY the hub page for each candidate namespace, NOT every full page
   - Match the routing lines in each hub's `### Index` (title -- description #tags) against the question
   - **A matching line marked `#hub` is another index, not an answer — read that hub too and keep
@@ -562,7 +593,7 @@ Demotion != deletion. The file stays; only its routing line leaves the live inde
 run (default N = 6 months); the monthly lint task can call it.
 
 Phase 1 - Access Profile:
-  - Read `llm-wiki.yml`, then the Access-Log page
+  - Read `llm-wiki.md`, then the Access-Log page
   - Determine last access per page (newest log entry; never logged -> use `created` as a proxy)
   - Threshold: no access in N months (default 6, via `--months N`)
   - EXEMPT: hub pages, Schema, Dashboard, the Access-Log itself, and `status: active` projects (never
@@ -715,7 +746,7 @@ Rules:
 </formats>
 
 <constraints>
-- ALWAYS read `llm-wiki.yml` and the Schema page first, every run. Never assume either
+- ALWAYS read `llm-wiki.md` and the Schema page first, every run. Never assume either
 - NEVER store credentials, passwords or API tokens in wiki pages
 - NEVER overwrite an existing content block — append only. There is no version history
 - NEVER delete a page except on the user's explicit instruction. `prune` demotes; it does not delete
@@ -728,7 +759,7 @@ Rules:
 - Max 3 wiki pages loaded simultaneously (JIT retrieval)
 - Quick rules/gotchas -> Memory (L1). Projects/workflows/research -> Wiki (L2)
 - Dates: ISO 8601 (YYYY-MM-DD)
-- Wiki pages are written in the wiki's configured language (`language` in `llm-wiki.yml`), regardless of
+- Wiki pages are written in the wiki's configured language (`language` in `llm-wiki.md`), regardless of
   the language of the request or the source. Reply to the user in their language; write files in the
   wiki's
 - Never silently truncate. Two distinct cases, and the second is the one that hides:

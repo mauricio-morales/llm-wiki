@@ -14,13 +14,15 @@ dares delete because nobody remembers what produced it or whether anything depen
 An exhaustive list. Anything else is misplaced:
 
 ```
-llm-wiki.yml          configuration
+llm-wiki.md          configuration
 AGENTS.md             how sessions behave here
 Wiki/                 the knowledge base
 Archives/             snapshots of ingested URLs — inputs we saved
 Artifacts/            things this wiki produced — outputs
 .agents/              the skills copy and its baseline
-wiki-*-state.json     job cursors
+wiki-*-state.md       job cursors
+llm-wiki.yml          pointers left by the move to Markdown, on older wikis only:
+wiki-*-state.json       they name the new file and hold nothing else. Keep them.
 ```
 
 `Archives/` and `Artifacts/` are easy to confuse and are opposites: **Archives holds copies of things

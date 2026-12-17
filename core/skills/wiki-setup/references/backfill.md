@@ -36,8 +36,9 @@ Warn on two things before they choose:
 
 ## The plan file
 
-`wiki-backfill-state.json`, at the storage root next to `llm-wiki.yml` — outside `Wiki/`, so it is never
-mistaken for wiki content. Written by setup, updated after every unit.
+`wiki-backfill-state.md`, at the storage root next to `llm-wiki.md` — outside `Wiki/`, so it is never
+mistaken for wiki content. Written by setup, updated after every unit. The plan is the file's one
+fenced `json` block, below a `# Backfill state` heading; shown here without them.
 
 ```json
 {
@@ -146,7 +147,7 @@ Three ways, all reading the same plan file:
   stops. This is the mechanism that actually finishes long backfills: they complete on their own over
   days of ordinary runs, without the user babysitting anything. Forward ingest always runs first — never
   let a backfill starve today's data.
-- **A fresh session** — reading `llm-wiki.yml` and seeing an in-progress backfill is enough to mention
+- **A fresh session** — reading `llm-wiki.md` and seeing an in-progress backfill is enough to mention
   it in one line, without derailing whatever the user actually asked for.
 
 Always report backfill progress as `unitsDone / unitsTotal`, with the date the backfill has reached, and
@@ -169,7 +170,7 @@ short history is obvious and uneven history is not.
 
 ### Default the depth to the wiki's existing coverage
 
-Read `backfilled_through` on the other sources in `llm-wiki.yml` and **offer to match it**: *"Your other
+Read `backfilled_through` on the other sources in `llm-wiki.md` and **offer to match it**: *"Your other
 sources go back to June. Match that for Slack, or pick a different depth?"* Matching is the right default
 — it keeps coverage even, which is the thing that makes the wiki's answers trustworthy.
 
@@ -185,7 +186,7 @@ not a smaller problem — a year of one source is still hundreds of units, and r
 halfway through must stay an ordinary, resumable event.
 
 **If a backfill is already in progress, append to it. Never start a second plan.**
-`wiki-backfill-state.json` holds one plan. Add the new source's units to it, update `unitsTotal`, and let
+`wiki-backfill-state.md` holds one plan. Add the new source's units to it, update `unitsTotal`, and let
 the existing drain loop pick them up. Two competing plans mean two drains racing for the same budget,
 and progress reporting that makes sense to nobody.
 
@@ -195,7 +196,7 @@ processed source-by-source produces a log that reads in blocks.
 
 ### Record the coverage
 
-When a source's units complete, write **`backfilled_through`** on that source in `llm-wiki.yml` — the
+When a source's units complete, write **`backfilled_through`** on that source in `llm-wiki.md` — the
 oldest date actually covered, not the date requested. They differ whenever a connector's retention cut
 things short, and that difference is exactly what a later reader needs to know.
 

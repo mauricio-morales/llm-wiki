@@ -16,7 +16,7 @@ reports on data that has already landed.
 
 Produce this period's report for the Focus Area **{{FOCUS_AREA}}**, in the wiki at `{{WIKI_PATH}}`.
 
-Read `llm-wiki.yml`, `Wiki/Schema.md` and `Wiki/{{FOCUS_AREA}}/_index.md` first.
+Read `llm-wiki.md`, `Wiki/Schema.md` and `Wiki/{{FOCUS_AREA}}/_index.md` first.
 
 ## Step 0.5 — Read and act on replies to the last report
 

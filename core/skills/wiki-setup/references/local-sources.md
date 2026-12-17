@@ -98,7 +98,7 @@ that covers the source.** Every directory listed is reachable by anything using 
 ### Credentials
 
 A database server usually needs a user and password. **Those belong in {{@mcp_config}} and
-nowhere else** — never in `llm-wiki.yml`, never in a task prompt, never in a wiki page. The wiki is plain
+nowhere else** — never in `llm-wiki.md`, never in a task prompt, never in a wiki page. The wiki is plain
 files in a folder that may well be synced to a whole team. Use a read-only database account wherever the
 datastore supports one; the ingest never writes to a source.
 
@@ -138,7 +138,7 @@ In order, and do not skip ahead:
 1. The MCP server is configured and the app restarted.
 2. **The session can actually reach it** — list the tables, or list the directory. Not "it should work".
 3. Pull one real record for a known window and confirm the fields are what the schema block claims.
-4. Only then record the source in `llm-wiki.yml` and write the schema block into the task.
+4. Only then record the source in `llm-wiki.md` and write the schema block into the task.
 
 If any step fails, record the source as `no_connector` with the reason rather than as enabled. A source
 configured but unreachable is worse than one left out — it makes the job report quiet weeks.

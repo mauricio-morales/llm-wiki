@@ -98,7 +98,7 @@ size, and a wiki that grades them the same buries the second under the first.
 
 ## Configuration
 
-In `llm-wiki.yml`:
+In `llm-wiki.md`:
 
 ```yaml
 news:
@@ -123,11 +123,11 @@ jobs:
     preferences: []
     task_id: "<slug>-wiki-news"
     schedule: "0 5 * * 1-5"
-    state_file: "wiki-news-state.json"
+    state_file: "wiki-news-state.md"
 ```
 
 Run state — per-topic last-scanned dates, rotation cursor, seen stories, open threads, pending candidates —
-lives in `wiki-news-state.json`, never in the config. Config is the owner's; state is the job's.
+lives in `wiki-news-state.md`, never in the config. Config is the owner's; state is the job's.
 
 ## Where captures go
 
@@ -161,7 +161,7 @@ commitment**.
 "Add a news topic", "stop watching Globex", "check the news weekly instead" are reconfigure requests:
 update `news.topics` or `jobs.news.schedule`, recompute `topics_per_run`, regenerate the news task's
 prompt. A reply to a brief like *"drop Globex"* or *"more on 63"* goes the same way through the brief's
-reply handling — topics are configuration, so they go to `llm-wiki.yml`, never only into a prompt.
+reply handling — topics are configuration, so they go to `llm-wiki.md`, never only into a prompt.
 
 Removing the last topic disables the task (keep the config and state so it can be turned back on). Adding
 the first topic to a wiki with none creates it.

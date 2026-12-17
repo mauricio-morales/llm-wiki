@@ -3,14 +3,14 @@
 Schedule it **after** the ingest job, with enough gap that ingest has finished (90 minutes is a safe
 default). A brief that runs before its ingest reports yesterday's news as today's.
 
-**Substitute the owner's real details from `llm-wiki.yml`'s `owner:` block when filling this template.**
+**Substitute the owner's real details from `llm-wiki.md`'s `owner:` block when filling this template.**
 The task prompt must name them explicitly — a scheduled run has no signed-in context to infer "me" from,
 and an unqualified "me" in a task prompt resolves to nobody.
 
 Fields in that block may be null by design. **A null is resolved at run time, never treated as a
 failure**: a null `chat_user_id` is looked up with the chat connector's current-user call before sending;
 null `working_hours` are inferred from the calendar's own pattern. Whatever a run resolves, it writes
-back into `llm-wiki.yml` so the next run does not repeat the lookup. Never ask the user for one of these
+back into `llm-wiki.md` so the next run does not repeat the lookup. Never ask the user for one of these
 at send time — a scheduled run has nobody to ask.
 
 ---
@@ -27,7 +27,7 @@ at send time — a scheduled run has nobody to ask.
 Send {{OWNER}} a brief of what happened since the last brief and what is coming up — both today, and
 what lands in the next 7 days that they own or need to prepare for.
 
-The wiki is at `{{WIKI_PATH}}`. Read `llm-wiki.yml` first. Make the brief **assertive, short and
+The wiki is at `{{WIKI_PATH}}`. Read `llm-wiki.md` first. Make the brief **assertive, short and
 readable** — this is a morning message, not a report.
 
 ## Step 0.1: Should this brief be sent at all?
@@ -73,7 +73,7 @@ That is an observation, not a rule — calendars change. If what you see today c
 calendar, say so in the run report, and update this task's prompt. **When you do skip a day, say which
 entry caused it** in the run report, so a silent morning is always explainable.
 
-If today is a skip day: stop. Send nothing, and do **not** touch `wiki-brief-state.json`. The gap
+If today is a skip day: stop. Send nothing, and do **not** touch `wiki-brief-state.md`. The gap
 accumulates on purpose — the next brief picks up from the unchanged `lastBriefSentThroughDate` and covers
 the whole stretch.
 
@@ -82,7 +82,7 @@ the whole stretch.
 {{ASYNC_REPLY_PROTOCOL}}
 
 <!-- Setup fills this from references/async-replies.md, with this task's channel, the state keys
-     (`lastSentMessageId`, `lastReplyHandledAt` in `wiki-brief-state.json`) and its fetch method
+     (`lastSentMessageId`, `lastReplyHandledAt` in `wiki-brief-state.md`) and its fetch method
      filled in. Embed it in full — a scheduled run cannot go and read the reference. -->
 
 **Do this before composing today's brief**, not after. A brief that contradicts what the owner told you
@@ -192,7 +192,7 @@ business if the other person is across the table at 14:00.
 
 ## Step 3: Commitments — the section that has to be right
 
-Read `commitments` from `wiki-ingest-state.json` and `Wiki/{{PRIMARY_NS}}/Timeline.md`'s "Waiting on
+Read `commitments` from `wiki-ingest-state.md` and `Wiki/{{PRIMARY_NS}}/Timeline.md`'s "Waiting on
 others" and "I owe" sections. **This is why the brief exists: nothing the owner is owed, and nothing the
 owner owes, should ever be forgotten.**
 
@@ -302,7 +302,7 @@ If none of those apply, skip the section silently.
 
 ## Step 3.7: News — at most two lines
 
-If a news job is configured (`jobs.news` in `llm-wiki.yml`), read **every section of
+If a news job is configured (`jobs.news` in `llm-wiki.md`), read **every section of
 `Wiki/{{PRIMARY_NS}}/News-Log.md` dated since the last brief** — the news job may run on a different
 cadence from this one, and a twice-weekly scan written on Monday still belongs in Tuesday's brief.
 
@@ -324,7 +324,7 @@ commitment*, where it changes a priority. That is the version the owner can act 
 update nudge if both apply.
 
 A reply about news — *"drop Globex"*, *"watch Initech too"*, *"news weekly instead"* — is configuration:
-apply it to `news.topics` or `jobs.news.schedule` in `llm-wiki.yml`, recompute `news.topics_per_run`, and
+apply it to `news.topics` or `jobs.news.schedule` in `llm-wiki.md`, recompute `news.topics_per_run`, and
 regenerate the news task's prompt. *"More on 63"* is answered in the next brief from the captured item and
 its archive.
 
@@ -349,9 +349,9 @@ skim the section. **How often it reappears depends on how far away it still is:*
 | 3–6 | **every 2 days** |
 | 7 or more | **once a week** |
 
-Bands come from `jobs.brief.reminder_cadence` in `llm-wiki.yml`; those are the defaults.
+Bands come from `jobs.brief.reminder_cadence` in `llm-wiki.md`; those are the defaults.
 
-Record when each item was last shown in `wiki-brief-state.json` under `lastShown`, keyed on the item's
+Record when each item was last shown in `wiki-brief-state.md` under `lastShown`, keyed on the item's
 `[id]` where it has one, otherwise on the calendar event's id, otherwise on its date plus title. Then:
 
 - **Show it if it has never been shown**, whatever its band — the owner should hear about a new item once.
@@ -383,7 +383,7 @@ days"* — since an item shown weekly has to carry its own context.
 **One message. Check it against the budget before sending** — if it is over, cut the lowest-ranked items
 until it fits, rather than splitting it or moving detail into a thread.
 
-After a successful send, write to `wiki-brief-state.json`: `lastBriefSentThroughDate` (today, ISO) and
+After a successful send, write to `wiki-brief-state.md`: `lastBriefSentThroughDate` (today, ISO) and
 the sent message's id and channel, so tomorrow's Step 0.5 can pull replies on it.
 
 **Transient tool failures are normal, not a misconfiguration.** Send tools can reject calls for several

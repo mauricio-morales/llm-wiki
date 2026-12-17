@@ -6,17 +6,18 @@
 set -uo pipefail
 DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
 
-if [ ! -f "$DIR/llm-wiki.yml" ]; then
+# The configuration is llm-wiki.md; a wiki set up before it became Markdown has llm-wiki.yml.
+if [ ! -f "$DIR/llm-wiki.md" ] && [ ! -f "$DIR/llm-wiki.yml" ]; then
   # Not a wiki folder (or not set up yet). Say nothing unless a wiki is clearly intended.
   if [ -d "$DIR/Wiki" ]; then
-    echo "LLM Wiki: this folder has a Wiki/ directory but no llm-wiki.yml — it is not configured. If the user wants to set it up or repair it, that is the \`wiki-setup\` skill (/wiki-setup)."
+    echo "LLM Wiki: this folder has a Wiki/ directory but no llm-wiki.md — it is not configured. If the user wants to set it up or repair it, that is the \`wiki-setup\` skill (/wiki-setup)."
   fi
   exit 0
 fi
 
 # Configured. Surface only what a session genuinely needs up front.
-if [ -f "$DIR/wiki-backfill-state.json" ] && grep -q '"status"[[:space:]]*:[[:space:]]*"in_progress"' "$DIR/wiki-backfill-state.json" 2>/dev/null; then
-  echo "LLM Wiki: a historical backfill is in progress (see wiki-backfill-state.json). Mention it in one line if relevant; do not derail the user's request."
+if grep -qs '"status"[[:space:]]*:[[:space:]]*"in_progress"' "$DIR/wiki-backfill-state.md" "$DIR/wiki-backfill-state.json"; then
+  echo "LLM Wiki: a historical backfill is in progress (see wiki-backfill-state.md, or .json on an older wiki). Mention it in one line if relevant; do not derail the user's request."
 fi
 
 if ls "$DIR"/**/*conflicted\ copy* "$DIR"/*conflicted\ copy* "$DIR"/**/*.sync-conflict-* 2>/dev/null | head -1 | grep -q .; then

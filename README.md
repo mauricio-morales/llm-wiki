@@ -56,7 +56,7 @@ learns them from your actual calendar.
 ## What it builds
 
 ```
-llm-wiki.yml              the configuration — everything reads this first
+llm-wiki.md               the configuration — everything reads this first
 CLAUDE.md                 the project's instructions (AGENTS.md in ChatGPT); this is what makes it automatic
 Wiki/
   Schema.md               page types, conventions, your privacy rules
@@ -64,8 +64,12 @@ Wiki/
   <Namespace>/_index.md   a hub per section — its ### Index is the routing table
   Reference/Access-Log.md which pages get read, and why
 Archives/                 text-only snapshots of any URL that got ingested
-wiki-*-state.json         job cursors and the backfill plan
+wiki-*-state.md           job cursors and the backfill plan
 ```
+
+Everything is Markdown, settings and job state included, so anything that can read the folder can read
+all of it: a cloud session reaching it through OneDrive or Google Drive, say, which may not open `.yml`
+or `.json`. A wiki set up before this (Claude 1.39.0, ChatGPT 0.3.0) moves to it when upgraded.
 
 Plus the scheduled jobs:
 

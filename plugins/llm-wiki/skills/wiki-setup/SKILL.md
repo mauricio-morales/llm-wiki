@@ -24,14 +24,16 @@ instructions. For everything else the two should agree, and when they don't, the
 ## Phase 0 — Work out which mode you are in
 
 This skill is invoked explicitly (`/wiki-setup`), so there is no ambiguity about whether to start.
-Before saying anything, check the working folder:
+Before saying anything, check the working folder. A wiki set up before the configuration became
+Markdown has `llm-wiki.yml` instead of `llm-wiki.md`; for every check below, either one counts as the
+configuration (and see "Moving to Markdown" in `references/updates.md`).
 
-- **No `llm-wiki.yml`** → fresh setup. Run the whole wizard.
-- **`llm-wiki.yml` exists** → reconfigure. Read it, show the user what is currently configured, and ask
+- **No `llm-wiki.md` and no `llm-wiki.yml`** → fresh setup. Run the whole wizard.
+- **`llm-wiki.md` exists** → reconfigure. Read it, show the user what is currently configured, and ask
   what they want to change. Only re-ask the questions for the parts they are changing. Jump to Phase 9.
-- **`llm-wiki.yml` exists but `Wiki/` does not**, or the hub pages are missing → repair. Rebuild the
+- **`llm-wiki.md` exists but `Wiki/` does not**, or the hub pages are missing → repair. Rebuild the
   missing structure from the existing config without re-asking anything, then report what was rebuilt.
-- **`llm-wiki.yml` exists and the wiki predates task stamping** (no `template_version` under its jobs) →
+- **`llm-wiki.md` exists and the wiki predates task stamping** (no `template_version` under its jobs) →
   the tasks are running whatever template they were generated from and cannot update themselves. Offer to
   regenerate and stamp them from the current templates plus the existing config. This is the one-time
   migration that puts an older wiki onto the self-updating path; say plainly what will change, since the
@@ -49,7 +51,11 @@ Before saying anything, check the working folder:
   1. Update the folder's `.claude/skills/` from the current plugin, per `references/updates.md` — replace
      unmodified files, three-way merge modified ones, refresh the baseline, bump `skills_version` and
      `wiki_version`, and set `lastUpdateCheck` to today.
-  2. **Regenerate and re-stamp every scheduled task** from the current templates plus `llm-wiki.yml`, per
+  1b. **If the wiki still has `llm-wiki.yml` or any `wiki-*-state.json`** with data in it (not a pointer),
+     move them to Markdown per "Moving to Markdown" in `references/updates.md`, before step 2, so the
+     regenerated tasks name the new files. Only the `ingest_owner` does this on a shared wiki. No question
+     to ask: nothing about the wiki changes except where its settings are kept. Report it in a line.
+  2. **Regenerate and re-stamp every scheduled task** from the current templates plus `llm-wiki.md`, per
      `references/task-self-update.md`. Tasks normally do this themselves on their next run; doing it here
      means the owner sees the benefit tomorrow morning rather than the day after.
   3. **Clear `lastUpdateNudge`** so the brief stops asking.
@@ -62,7 +68,7 @@ Before saying anything, check the working folder:
      Create the news task per Phase 3b: keep the existing topics, ask **only** how often (one
      `AskUserQuestion`, weekday mornings recommended), derive the time, write `jobs.news`, compute
      `topics_per_run`, and move `news.cursor` and the ingest state's `seenStories` into a new
-     `wiki-news-state.json`. This one question is asked because a new job's cadence is the owner's
+     `wiki-news-state.md`. This one question is asked because a new job's cadence is the owner's
      choice; an update never invents a schedule.
   3d. **If any main page carries news** — a "Market and news" section on an entity page, or news `signal`
      lines in a Focus Area's `Log.md` or in `Objectives.md` — offer to move it into the matching `News`
@@ -246,7 +252,7 @@ a vertical you own, a transformation you're driving, a market you're opening? Up
 fits, that's completely fine."*
 
 **Zero is a real answer and must be frictionless.** If they say no, create nothing — no namespace, no
-pages, no report job — and do not raise it again. Do not talk them into one. Record it in `llm-wiki.yml`
+pages, no report job — and do not raise it again. Do not talk them into one. Record it in `llm-wiki.md`
 as `feature_offers: { focus-areas: { offered_in: setup, answer: declined } }`, so no upgrade asks again.
 
 For each Focus Area they name (cap at three; if they list more, say so and ask which three actually define
@@ -567,8 +573,11 @@ weeks of ingest has been routed into the wrong namespace under the wrong privacy
 
 All paths relative to the wiki folder.
 
-1. `llm-wiki.yml` — from `templates/llm-wiki.yml`, every placeholder filled, including the
+1. `llm-wiki.md` — from `templates/llm-wiki.md`, every placeholder filled, including the
    `owner:` block from Phase 1. The jobs read the owner from here; never hardcode a name into a task.
+   The settings go in its one `yaml` block; keep the note above the block as it is.
+   **On a reconfigure of a wiki that still has `llm-wiki.yml`**, move it first, per "Moving to Markdown"
+   in `references/updates.md`, if you are the `ingest_owner`; otherwise change the `.yml` in place.
 2. `Wiki/Schema.md` — from `templates/Schema.md`. Fill `{{PRIVACY_RULES}}` with the user's actual rules
    from Phase 1, `{{FORMAT_RULES}}` and `{{LAYOUT_NOTE}}` per the chosen layout.
 3. `Wiki/Dashboard.md` — from `templates/Dashboard.md`, including the jobs table.
@@ -584,14 +593,17 @@ All paths relative to the wiki folder.
 6. `Archives/` and `Artifacts/` — create both (each with a `.keep` file so they survive sync).
     `Archives/` holds snapshots of ingested URLs; `Artifacts/` holds derived output, one dated folder per
     piece of work. They are opposites and worth naming as such on the Dashboard.
-7. `wiki-ingest-state.json` — `{"lastSuccessfulRun": null, "nextItemId": 1, "commitments": [], "frequentContacts": {}, "channelActivity": {}}`.
+Each state file below is Markdown: a `# <Job> state` heading, one line saying which job writes it and
+that its data is the block below, then the starting value shown, in one fenced `json` block.
+
+7. `wiki-ingest-state.md` — `{"lastSuccessfulRun": null, "nextItemId": 1, "commitments": [], "frequentContacts": {}, "channelActivity": {}}`.
     `nextItemId` is the wiki-wide counter for the short `[41]` IDs shown in briefs and reports — it only
     ever increases, and an id is never reused once assigned.
-7c. `wiki-responder-state.json` — `{"lastRunAt": null, "drafted": [], "moved": [], "clashes": [], "leftForOwner": []}`, only if the
+7c. `wiki-responder-state.md` — `{"lastRunAt": null, "drafted": [], "moved": [], "clashes": [], "leftForOwner": []}`, only if the
     inbox responder is enabled.
-7b. `wiki-news-state.json` — `{"lastSuccessfulRun": null, "cursor": 0, "topicLastScanned": {}, "seenStories": [], "threads": [], "pending": []}`, only if news topics were given.
-8. `wiki-brief-state.json` — `{"lastBriefSentThroughDate": null, "lastSentMessageId": null, "lastReplyHandledAt": null, "lastUpdateNudge": null, "lastShown": {}}`, only if the brief is enabled.
-9. `wiki-backfill-state.json` — the full unit plan, only if a backfill was chosen.
+7b. `wiki-news-state.md` — `{"lastSuccessfulRun": null, "cursor": 0, "topicLastScanned": {}, "seenStories": [], "threads": [], "pending": []}`, only if news topics were given.
+8. `wiki-brief-state.md` — `{"lastBriefSentThroughDate": null, "lastSentMessageId": null, "lastReplyHandledAt": null, "lastUpdateNudge": null, "lastShown": {}}`, only if the brief is enabled.
+9. `wiki-backfill-state.md` — the full unit plan, only if a backfill was chosen.
 10. `CLAUDE.md` — from `templates/CLAUDE.md`. **This is the piece that makes the wiki automatic**: it is
     what routes every future question to `query` and every "save this" to `ingest` without anyone typing
     a command. Fill `{{PRIVACY_BLOCK}}` and `{{JOBS_BLOCK}}` with this project's real configuration.
@@ -606,7 +618,7 @@ All paths relative to the wiki folder.
     change; without it the two are indistinguishable and no safe merge exists. Refresh it whenever the
     live copies are refreshed — the two must always describe the same version. See `references/updates.md`.
 13. `.claude/skills/.llm-wiki-version` — a single line holding the plugin version these copies came
-    from. Also write it to `wiki_version` and `skills_version` in `llm-wiki.yml`. **Re-copy the skills
+    from. Also write it to `wiki_version` and `skills_version` in `llm-wiki.md`. **Re-copy the skills
     and re-stamp this on every reconfigure**, so a plugin update actually reaches the folder — on a
     shared wiki the folder is the distribution channel, and a copy nobody refreshes is a team quietly
     running an old version. If you cannot read the running plugin's version, write `unknown` rather
@@ -650,7 +662,7 @@ moves with it.
 
 **Stamp every task.** Each generated prompt opens with
 `<!-- llm-wiki task: <kind> | template version: X.Y.Z | generated: YYYY-MM-DD -->`, and its
-`template_version` is recorded under that job in `llm-wiki.yml`. Embed `references/task-self-update.md` as
+`template_version` is recorded under that job in `llm-wiki.md`. Embed `references/task-self-update.md` as
 each task's Step 0, so a task generated today can adopt a later version of its own template without
 anyone regenerating it by hand. Without the stamp there is no way to tell which template version a
 running task came from, and it would silently run the original instructions forever.
@@ -660,7 +672,7 @@ with no Step 0, and never regenerated or re-stamped — their instructions live 
 Never give one a cron schedule.
 
 After creating them, **verify every one appears in the task list** with the right prefix, and record their
-real ids in `llm-wiki.yml`. Tell the user the tasks run while the Claude app is open, and that a task due
+real ids in `llm-wiki.md`. Tell the user the tasks run while the Claude app is open, and that a task due
 while it was closed runs on next launch.
 
 ## Phase 11 — First run
@@ -716,7 +728,7 @@ The ones most often missed, because they need composing rather than copying:
 | `{{NEWS_TOPICS_YAML}} {{NEWS_ENABLED}} {{NEWS_TOPICS_PER_RUN}}` | The owner's topics with `why` verbatim (and `queries`/`outlets` where given); `false`, an empty list and `1` when none were given |
 | `{{NEWS_JOB_YAML}}` | The `jobs.news` block from `references/news-sources.md` — task id, cadence, state file, stamp. When no topics were given, the explicit line `  # news: not configured — no topics were given` |
 | `{{NEWS_TOPICS_BLOCK}}` | In `task-news.md`: each topic's name, verbatim `why`, `queries` and `outlets`, readable as prose. The news task is only created when this is non-empty |
-| `{{RESPONDER_JOB_YAML}}` | The `jobs.responder` block, from the commented example in `llm-wiki.yml`. When the responder was not accepted, an empty string — do not ship a disabled stub |
+| `{{RESPONDER_JOB_YAML}}` | The `jobs.responder` block, from the commented example in `llm-wiki.md`. When the responder was not accepted, an empty string — do not ship a disabled stub |
 | `{{RESPONDER_MAILBOXES}} {{RESPONDER_EXCLUSIONS}} {{RESPONDER_TONE}} {{RESPONDER_MAX_DRAFTS}} {{RESPONDER_NOTIFY_BLOCK}}` | The responder's mailboxes, the owner's never-draft list **verbatim**, tone (default: short and plain), the per-run cap (default 5), and the exact notify tool and identifier. With no exclusions, say so explicitly rather than leaving the section empty |
 | `{{RESPONDER_CALENDAR}} {{RESPONDER_SLOT_OPTIONS}}` | The calendar connector and the exact tools that read events and look up colleagues' availability in the work calendar — plus, **only when `scheduling` is `move`**, the one tool that updates an event, named with its constraint (start and end only, never attendees). Never name a tool that creates, cancels or responds to events, and the number of options per rescheduling draft (default 3). With no calendar: *"none — rescheduling is unavailable"*. Fill both even when rescheduling is off, so switching it on is a one-line config change |
 | `{{UPDATE_NUDGE}}` | The full text of `references/update-nudge.md`, with the task's `lastUpdateNudge` state key. Goes in the **brief** (primary) and the **ingest** (fallback, only used when no brief exists) |
@@ -747,7 +759,7 @@ shared wiki ends up holding a teammate's private inbox, filed under a heading th
 team's.
 
 So: **the person who runs `/wiki-setup` is the ingest owner.** Record them as `ingest_owner` in
-`llm-wiki.yml`. Everyone else syncs the folder and gets query, manual ingest, and the brief if they want
+`llm-wiki.md`. Everyone else syncs the folder and gets query, manual ingest, and the brief if they want
 their own — but **not** the scheduled ingest. Write that into the shared `CLAUDE.md` explicitly, because
 a teammate who runs `/wiki-setup` on a folder that already has a config is one "yes" away from creating a
 duplicate job, and the wizard should tell them so instead of obliging.
@@ -775,26 +787,26 @@ person is noise for everyone else. Set theirs up with the same short name plus t
 
 ## Reconfigure mode
 
-Read the existing `llm-wiki.yml`, show what is configured, and change only what they ask for. Common
+Read the existing `llm-wiki.md`, show what is configured, and change only what they ask for. Common
 requests and what each touches:
 
 | Request | Update |
 |---|---|
-| Add or remove a source | `llm-wiki.yml` sources, the ingest task prompt, possibly the execution location. **When adding, always ask whether to backfill it and how far back** — defaulting to the depth the wiki's other sources already have. Plan it with the same chunked protocol as the first run, appended to any in-progress plan rather than started as a second one. See `references/backfill.md` → "Backfilling a source added later" |
+| Add or remove a source | `llm-wiki.md` sources, the ingest task prompt, possibly the execution location. **When adding, always ask whether to backfill it and how far back** — defaulting to the depth the wiki's other sources already have. Plan it with the same chunked protocol as the first run, appended to any in-progress plan rather than started as a second one. See `references/backfill.md` → "Backfilling a source added later" |
 | Add a **local** source (a folder, a SQLite file, a database) | Read `references/local-sources.md` first. A Cowork session is sandboxed, so it usually needs an MCP server configured in the desktop app. Verify access, **capture the schema or folder structure, and write it into the ingest task** so the job never rediscovers it at 6am. Then ask about backfill, as for any new source |
 | Connected a connector that was pending | Flip `no_connector` → `enabled` in config and task prompt |
-| Change brief destination or time | `llm-wiki.yml` jobs.brief, the brief task prompt and cron |
-| Add, remove or change news topics, or how often news is checked | `news.topics` and `jobs.news.schedule` in `llm-wiki.yml`, recompute `news.topics_per_run`, regenerate the news task's prompt and cron. The **first** topic creates the news task (Phase 3b); removing the **last** disables it and keeps config and state. See `references/news-sources.md` |
+| Change brief destination or time | `llm-wiki.md` jobs.brief, the brief task prompt and cron |
+| Add, remove or change news topics, or how often news is checked | `news.topics` and `jobs.news.schedule` in `llm-wiki.md`, recompute `news.topics_per_run`, regenerate the news task's prompt and cron. The **first** topic creates the news task (Phase 3b); removing the **last** disables it and keeps config and state. See `references/news-sources.md` |
 | "Set up / refresh my voice" | Dispatch the `voice-profiler` agent, then calibrate as in Phase 6b. A refresh keeps `.claude/voice/edits.md` and feeds it in |
-| Turn on, tune or turn off the inbox responder | `jobs.responder` in `llm-wiki.yml` and the responder task. Turning it on runs Phase 6b; "don't draft for X" adds to its exclusions verbatim |
-| Rescheduling: move meetings, only draft, or off | `jobs.responder.scheduling` (`move` / `draft` / `off`) in `llm-wiki.yml`. The task reads it each run; switching to `move` regenerates the task so `{{RESPONDER_CALENDAR}}` names the update tool. "Don't move meetings with X" adds to the exclusions verbatim |
+| Turn on, tune or turn off the inbox responder | `jobs.responder` in `llm-wiki.md` and the responder task. Turning it on runs Phase 6b; "don't draft for X" adds to its exclusions verbatim |
+| Rescheduling: move meetings, only draft, or off | `jobs.responder.scheduling` (`move` / `draft` / `off`) in `llm-wiki.md`. The task reads it each run; switching to `move` regenerates the task so `{{RESPONDER_CALENDAR}}` names the update tool. "Don't move meetings with X" adds to the exclusions verbatim |
 | Change the schedules | The task crons, the ingest/brief ordering gap, and the news job's slot before the ingest |
-| Add a namespace | `llm-wiki.yml`, a new hub page, the Schema's namespace list, the Dashboard |
+| Add a namespace | `llm-wiki.md`, a new hub page, the Schema's namespace list, the Dashboard |
 | Change the privacy rules | The Schema's exclusions section and `CLAUDE.md`'s privacy block |
-| Backfill further back | Extend `wiki-backfill-state.json` with new units and re-plan |
+| Backfill further back | Extend `wiki-backfill-state.md` with new units and re-plan |
 | Stop a job | Disable the task; keep the config so it can be turned back on |
 | "Update the wiki" | Update mode — see Phase 0. Folder skills, then regenerate and re-stamp every task, then clear the nudge |
-| Tasks are behind the current plugin | Regenerate each task's prompt from the current templates plus `llm-wiki.yml`, and re-stamp it. Tasks normally do this themselves at Step 0 of their next run — do it here when the user wants it now, or when a task reported that it could not |
+| Tasks are behind the current plugin | Regenerate each task's prompt from the current templates plus `llm-wiki.md`, and re-stamp it. Tasks normally do this themselves at Step 0 of their next run — do it here when the user wants it now, or when a task reported that it could not |
 
 Two rules that hold in every reconfigure:
 

@@ -275,8 +275,9 @@ Terse and distinctive beats complete. "Notes about the client" routes nothing; "
 
 ## Folder layout
 
-The wiki root holds exactly: `llm-wiki.yml`, `CLAUDE.md`, `Wiki/`, `Archives/`, `Artifacts/`, `.claude/`
-and the `wiki-*-state.json` files. **Nothing else is ever written there.**
+The wiki root holds exactly: `llm-wiki.md`, `CLAUDE.md`, `Wiki/`, `Archives/`, `Artifacts/`, `.claude/`
+and the `wiki-*-state.md` files. **Nothing else is ever written there.** A wiki moved from the older
+format also keeps `llm-wiki.yml` and `wiki-*-state.json` as pointers to the new files; they stay.
 
 - **`Archives/`** — snapshots of URLs that were ingested. Things from elsewhere, saved.
 - **`Artifacts/`** — output produced here: analyses, exports, generated documents. One dated folder per
@@ -330,7 +331,7 @@ ignorable.
 
 **`due` is never empty.** If a date was stated, that is it — resolved to an absolute date against the
 *message's* date, at capture time. If none was stated, `due` = `asked` + the grace period
-(`commitment_grace_days` in `llm-wiki.yml`, **default 14 days**) and `dueIsExplicit` is `false`: a nudge
+(`commitment_grace_days` in `llm-wiki.md`, **default 14 days**) and `dueIsExplicit` is `false`: a nudge
 date, not a promise, and the brief must say which it is.
 
 **The grace period exists to give people a chance to respond.** A nudge date is the point at which a

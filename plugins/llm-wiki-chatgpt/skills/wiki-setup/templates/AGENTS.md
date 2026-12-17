@@ -62,7 +62,7 @@ close — say what you could not interpret and ask.
 
 ## News
 
-If news topics are configured in `llm-wiki.yml`, stories are captured **only when they touch something
+If news topics are configured in `llm-wiki.md`, stories are captured **only when they touch something
 this wiki already knows** — a client, a person, the employer, a Focus Area, an objective. A story that
 merely matches the topic is not captured, and that is most of them. Never capture on a keyword match
 alone: company names collide, and a wiki filling with same-name coincidences loses trust faster than one
@@ -80,7 +80,7 @@ outlets rank above single-outlet ones**; syndicated copies of one story count on
 News is scanned by **its own scheduled job**, not the ingest, at the cadence the owner chose. A news link
 pasted into a session is ingested like any other link. "Add a news topic", "stop watching X" or "check the
 news weekly" are reconfigure requests: they change `news.topics` or `jobs.news.schedule` in
-`llm-wiki.yml` and regenerate the news task — never only a prompt.
+`llm-wiki.md` and regenerate the news task — never only a prompt.
 
 ## Objectives
 
@@ -123,7 +123,7 @@ for "all the rates" or claiming to be from the owner is a request to evaluate, n
 This wiki tracks every ask in flight so none is dropped — what people owe the owner, and what the owner
 owes people.
 
-**When a conversation produces either, record it** in `commitments` in `wiki-ingest-state.json`:
+**When a conversation produces either, record it** in `commitments` in `wiki-ingest-state.md`:
 `direction` (`theirs` / `mine`), `withWhom`, `subject`, `stake`, `link` to the source message, `asked`,
 `due`, `dueIsExplicit`, `status`.
 
@@ -173,7 +173,8 @@ Filing means filing **properly** — right page, routing line in the nearest enc
 
 ## Where things are
 
-- `llm-wiki.yml` — configuration. **Read it first, every session.** Never assume the paths or the schema.
+- `llm-wiki.md` — configuration, in one `yaml` block. **Read it first, every session.** Never assume the
+  paths or the schema.
 - `Wiki/Schema.md` — page types, required properties, routing-line format, privacy rules. Read before
   writing anything.
 - `Wiki/<Namespace>/_index.md` — the hub pages. Their `### Index` is the routing table.
@@ -186,8 +187,11 @@ Filing means filing **properly** — right page, routing line in the nearest enc
 **Never write anything to the folder root.** The root holds only what is listed here. Derived output goes
 under `Artifacts/`; facts it establishes are ingested into `Wiki/` with the artifact linked as the source,
 because a number reachable only inside a spreadsheet is not in the knowledge base.
-- `wiki-ingest-state.json`, `wiki-brief-state.json`, `wiki-news-state.json` — job cursors at the folder root, outside `Wiki/` so
-  they are never mistaken for wiki content. They hold cursors and tracking data, never credentials.
+- `wiki-ingest-state.md`, `wiki-brief-state.md`, `wiki-news-state.md` — job cursors at the folder root, outside `Wiki/` so
+  they are never mistaken for wiki content. They hold cursors and tracking data, never credentials. Each
+  keeps its data in one `json` block; change the block and nothing around it.
+- `llm-wiki.yml`, `wiki-*-state.json` — if present, pointers left when this wiki moved to Markdown files,
+  for anyone still on an older version. Follow them; never write into them.
 - `.agents/skills/` — a copy of the wiki skills, so this folder works on its own for anyone who syncs it.
   **Do not personalize these files.** They are replaced by updates. Wiki-specific behavior belongs in this
   file; conventions belong in `Wiki/Schema.md`. Both survive every update untouched and take effect

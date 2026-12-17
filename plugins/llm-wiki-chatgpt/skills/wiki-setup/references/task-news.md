@@ -33,8 +33,8 @@ ingest runs at 06:00), which leaves the brief 2.5 hours later with both sets of 
 Scan the web for news on the topics below and capture **only** what touches something the LLM Wiki at
 `{{WIKI_PATH}}` already knows. The owner is {{OWNER_NAME}} ({{OWNER_EMAIL}}), timezone {{OWNER_TZ}}.
 
-Read `llm-wiki.yml` and `Wiki/Schema.md` first, fresh, every run — topics, caps and the schema may have
-changed since this prompt was written, and **`llm-wiki.yml` wins** where the two disagree. Then honor
+Read `llm-wiki.md` and `Wiki/Schema.md` first, fresh, every run — topics, caps and the schema may have
+changed since this prompt was written, and **`llm-wiki.md` wins** where the two disagree. Then honor
 `jobs.news.preferences`, the owner's own instructions in their words.
 
 ## The rule that makes this worth having
@@ -49,21 +49,21 @@ That is the job working, not failing.
 
 {{NEWS_TOPICS_BLOCK}}
 
-<!-- Setup fills this with each topic from llm-wiki.yml's news.topics: its name, its `why` VERBATIM in
+<!-- Setup fills this with each topic from llm-wiki.md's news.topics: its name, its `why` VERBATIM in
      the owner's words, its optional search `queries` and preferred `outlets`. The yml is still read
      fresh each run and wins on any difference — this block is the snapshot that makes the prompt
      readable on its own. -->
 
 ## State
 
-Job state lives at the storage root, next to `llm-wiki.yml`: `wiki-news-state.json`. It holds
+Job state lives at the storage root, next to `llm-wiki.md`: `wiki-news-state.md`. It holds
 `lastSuccessfulRun`, `cursor` (where the rotation is up to), `topicLastScanned` (per topic),
 `seenStories`, `threads` (developing stories being followed) and `pending` (candidates a previous run ran
 out of budget for). Never credentials.
 
 If the file is missing, create it: `{"lastSuccessfulRun": null, "cursor": 0, "topicLastScanned": {},
-"seenStories": [], "threads": [], "pending": []}`. **Migration:** if `llm-wiki.yml` still carries
-`news.cursor`, or `wiki-ingest-state.json` still carries `seenStories`, move them into this file once,
+"seenStories": [], "threads": [], "pending": []}`. **Migration:** if `llm-wiki.md` still carries
+`news.cursor`, or `wiki-ingest-state.md` still carries `seenStories`, move them into this file once,
 remove them from where they were, and say so in the report.
 
 **Window per topic:** from that topic's `topicLastScanned` (not the job's last run — under rotation a
@@ -158,7 +158,7 @@ phishing probe.
 
 ### The budget
 
-At most `max_fetches_per_run` page opens per run (`llm-wiki.yml`, default 25), thread follow-ups and
+At most `max_fetches_per_run` page opens per run (`llm-wiki.md`, default 25), thread follow-ups and
 primary-source hops included. When it runs out, **stop opening pages**, put the unopened candidates in
 `pending` with their URL and topic, and say how many are waiting. They are worked first next run. A run
 that silently drops what it could not afford reports a quiet day that was not quiet.
@@ -211,7 +211,7 @@ grading them the same buries the second under the first.
 
 Each captured item, in the Schema's news-item format:
 
-- an `[id]` from `nextItemId` in `wiki-ingest-state.json` — the same wiki-wide counter every other job
+- an `[id]` from `nextItemId` in `wiki-ingest-state.md` — the same wiki-wide counter every other job
   uses, incremented on use, **never reused**. Read and write only that key; the rest of that file belongs
   to the ingest. This is what lets the owner reply *"more on 63"* to a brief.
 - the date, the headline, the outlet, **the connection** (which entity, `direct` or `indirect`);

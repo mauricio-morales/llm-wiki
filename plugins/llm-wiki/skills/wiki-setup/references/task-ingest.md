@@ -4,7 +4,7 @@ Setup fills the `{{...}}` placeholders and passes the result as the `prompt` of 
 Every run starts with no memory of the setup conversation, so the prompt must be **fully self-contained**:
 paths, connector names, scope, filters, destinations. Do not write "as discussed" into a task prompt.
 
-**Substitute the owner's real details from `llm-wiki.yml`'s `owner:` block when filling this template.**
+**Substitute the owner's real details from `llm-wiki.md`'s `owner:` block when filling this template.**
 The task prompt must name them explicitly — a scheduled run has no signed-in context to infer "me" from,
 and an unqualified "me" in a task prompt resolves to nobody.
 
@@ -21,12 +21,12 @@ and an unqualified "me" in a task prompt resolves to nobody.
 
 Ingest new content into the LLM Wiki at `{{WIKI_PATH}}`.
 
-Read `llm-wiki.yml` and `Wiki/Schema.md` first — do not assume the schema, read it fresh each run in
+Read `llm-wiki.md` and `Wiki/Schema.md` first — do not assume the schema, read it fresh each run in
 case it changed. Then follow the `wiki` skill's `ingest` workflow.
 
 ## Adaptive time window — read this before touching any source
 
-Job state lives at the storage root, next to `llm-wiki.yml`: `wiki-ingest-state.json`. It holds
+Job state lives at the storage root, next to `llm-wiki.md`: `wiki-ingest-state.md`. It holds
 `lastSuccessfulRun` (ISO timestamp), per-source dedup cursors, `frequentContacts` (rolling interaction
 scores), `channelActivity` (per-channel post/reaction counts, used to tell conversation channels from
 announcement channels) and `commitments` (open asks in both directions). It holds cursors and
@@ -120,7 +120,7 @@ section. Silence and "nothing happened" must never look the same.
 
 ## News is not this job's
 
-**Do not scan the web here.** News is a separate scheduled task (`jobs.news` in `llm-wiki.yml`), with
+**Do not scan the web here.** News is a separate scheduled task (`jobs.news` in `llm-wiki.md`), with
 its own budget, cadence and state file, because pursuing a story — opening it, finding the primary
 source, corroborating it, following it up days later — does not fit inside a connector sweep.
 
@@ -204,7 +204,7 @@ date**, not today's: "by Friday" in a message sent on 2026-09-02 is 2026-09-04. 
 time. Set `dueIsExplicit: true`.
 
 **If no date was stated, `due` = `asked` + the grace period**, and `dueIsExplicit: false`. The grace
-period is `commitment_grace_days` in `llm-wiki.yml`, **default 14**.
+period is `commitment_grace_days` in `llm-wiki.md`, **default 14**.
 
 **Give people a chance to respond.** A nudge date is not a deadline — it is the point at which a
 reasonable person would start wondering. Set it too short and the brief reminds the owner of an email
@@ -344,7 +344,7 @@ Report what was collected and cleaned up in one line each.
 ## Pages that have grown too large
 
 After this run's writes are complete, check the size of every page it touched. **Any page over
-`split_threshold_kb` in `llm-wiki.yml` (default 100 KB, ~25k tokens) gets split** — entity and state pages
+`split_threshold_kb` in `llm-wiki.md` (default 100 KB, ~25k tokens) gets split** — entity and state pages
 into semantic clusters, logs by period — following the `wiki` skill's "Splitting pages that grow too
 large". **Peers before depth**: split into sibling pages in the same folder by default, and nest a folder
 deeper only for a growing collection (one page per project, per contract) — never past 4 segments below
@@ -369,7 +369,7 @@ for a split log, that is the current period file. Never recreate the old flat fi
 
 ## Backfill drain
 
-After the forward window is complete, check `wiki-backfill-state.json`. If it exists with
+After the forward window is complete, check `wiki-backfill-state.md`. If it exists with
 `status: in_progress`, process **2-4 backfill units**, oldest pending first, following the backfill
 protocol: mark each `in_progress` before starting, checkpoint after each one, stop early if context gets
 heavy. Forward ingest always comes first — never let the backfill starve today's data. Report progress as

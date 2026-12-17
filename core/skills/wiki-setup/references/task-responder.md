@@ -23,7 +23,7 @@ times only where someone outside has to choose. **It never sends an email.**
 Draft replies to {{OWNER_NAME}}'s email where the wiki at `{{WIKI_PATH}}` already holds the answer, and
 tell them the drafts are waiting.
 
-Read `llm-wiki.yml` and `Wiki/Schema.md` first. **If `audience` is `team`, stop:** this job runs only on a
+Read `llm-wiki.md` and `Wiki/Schema.md` first. **If `audience` is `team`, stop:** this job runs only on a
 personal wiki. A shared folder is not one person's inbox.
 
 ## The one rule above all the others
@@ -59,7 +59,7 @@ happen. Draft-only is the backstop; this rule is the first line.
 This job reads the wiki the ingest just refreshed, and takes ids from the shared `nextItemId` counter.
 
 - If today's ingest was scheduled to start **less than two hours ago** and `lastSuccessfulRun` in
-  `wiki-ingest-state.json` is older than that start, **the ingest is probably still running — skip this
+  `wiki-ingest-state.md` is older than that start, **the ingest is probably still running — skip this
   run** and say so in the state file. The next scheduled run picks up the mail.
 - Never take an id or write state within ten minutes before the ingest's or the news job's next start.
 - If the ingest has not succeeded today and is not running, **proceed** — but treat the wiki as possibly a
@@ -67,7 +67,7 @@ This job reads the wiki the ingest just refreshed, and takes ids from the shared
 
 ## Step 2 — Gather candidates
 
-Read mail received since `lastRunAt` in `wiki-responder-state.json` (first run: since the last 24 hours) in
+Read mail received since `lastRunAt` in `wiki-responder-state.md` (first run: since the last 24 hours) in
 {{RESPONDER_MAILBOXES}}, **draining every page** — a capped list reported as "nothing to draft" is the same
 silent gap as any other truncated sweep.
 
@@ -121,7 +121,7 @@ Step 3b, and only when rescheduling is on. When it is off, leave it.
 
 ## Step 3b — Rescheduling
 
-Read `jobs.responder.scheduling` in `llm-wiki.yml`:
+Read `jobs.responder.scheduling` in `llm-wiki.md`:
 
 - **`move`** — move the meeting where the calendars settle it; draft only where someone outside must choose.
 - **`draft`** (or `true`, from earlier versions) — never touch the calendar; draft the replies instead.
@@ -163,7 +163,7 @@ either, a person should look); and any email where you cannot identify the meeti
   that is the owner's call — note it: *"next one is Tue anyway"*.
 
 **Who is internal?** An attendee is internal when their address is in one of the owner's organisation
-domains — `owner.org_domains` in `llm-wiki.yml`. When that is null, take the domain of `owner.email`, add
+domains — `owner.org_domains` in `llm-wiki.md`. When that is null, take the domain of `owner.email`, add
 any other domain the work directory shows for the owner's colleagues, and write it back. Everyone else is
 external.
 
@@ -275,7 +275,7 @@ what was done — so it is handled once.
    location and join link untouched — the calendar keeps the same meeting link.
 3. **The calendar's own update is the message.** Attendees are told by the update itself; do not also
    draft an email to them.
-4. **Record** in `wiki-responder-state.json` under `moved`: an `id` from `nextItemId`, the event id, title,
+4. **Record** in `wiki-responder-state.md` under `moved`: an `id` from `nextItemId`, the event id, title,
    the old and new start and end, why (who declined or proposed, and the email), and when.
 5. **At most three moves per run.** More than that in one run means something unusual is happening — leave
    the rest for the owner and say so.
@@ -333,7 +333,7 @@ Create it with the mail connector's **reply-draft** tool — or, only for a clas
 organises whose invite email is gone, its new-draft tool addressed to that organiser. If the connector
 cannot create drafts, this job cannot run — say so once in the notification and stop.
 
-Record each draft in `wiki-responder-state.json` under `drafted`: an `id` from `nextItemId` (assigned once,
+Record each draft in `wiki-responder-state.md` under `drafted`: an `id` from `nextItemId` (assigned once,
 never reused), the message id, thread, sender, subject, the wiki pages the answer came from, and when. A
 rescheduling draft records `kind: reschedule`, the meeting, and the times it offered instead of pages.
 
@@ -375,7 +375,7 @@ record it), *"don't draft for Dana"*, *"shorter"*, *"undo 57"* (move that meetin
 time, after checking everyone is still free then — if not, say so and leave it), *"ok 60"* or *"keep
 pricing 60"* (settles a clash; the meeting that gives way is rescheduled per Step 3b), *"don't move meetings with
 Leo"* (added to the exclusions). Preferences go into `jobs.responder.preferences` in
-`llm-wiki.yml`.
+`llm-wiki.md`.
 
 ## Step 7 — Finish
 

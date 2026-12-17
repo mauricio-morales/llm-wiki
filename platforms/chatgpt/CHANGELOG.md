@@ -7,6 +7,27 @@ history of what the wiki does; this one records each ChatGPT release and what is
 Derived from [llm-wiki](https://github.com/MehmetGoekce/llm-wiki) by Mehmet Gökçe (MIT) — see
 [LICENSE](../../LICENSE).
 
+## 0.3.0 — 2026-12-17
+
+**Settings and job state are Markdown now, so a cloud session can read them.** The configuration was
+`llm-wiki.yml` and each job's state a `wiki-<job>-state.json`. Apps that read the wiki folder through a
+file connector, such as a cloud session going through OneDrive, often can't open `.yml` or `.json`, so
+they could read the pages but not the settings or what the jobs track. Now:
+
+- **`llm-wiki.md`** holds the configuration, word for word, in one `yaml` block, comments included.
+- **`wiki-<job>-state.md`** holds each job's state in one `json` block.
+- **The voice profile's `manifest.json`** becomes `manifest.md` the next time the profile is rebuilt.
+
+Nothing is lost: only the AI reads these files, and the text inside the blocks is unchanged. The settings
+are not in frontmatter, because editing frontmatter in Obsidian's Properties panel strips the comments.
+
+**Upgrading moves an existing wiki.** Say *"upgrade the wiki"*. The person who runs the ingest moves each
+file, checks the copy matches the original character for character, and only then turns the old file
+into a one-line pointer to the new one. Pointers stay, so teammates and jobs still on an older version
+are sent to the right file. Until a wiki is upgraded, everything keeps reading and writing the old files.
+
+Same change as Claude 1.39.0.
+
 ## 0.2.1 — 2026-11-09
 
 **Personal ChatGPT accounts can install it too.** 0.2.0 assumed a company account whose workspace admin
